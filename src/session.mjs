@@ -6,6 +6,27 @@
 // multiplayer session. It does not contain or depend on decompiled game
 // logic, assets, or proprietary data. Game-specific behavior is
 // described by public documentation of the original Contra NES release.
+import { readFileSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+
+// Load controller configuration from launcher
+function loadControllerConfig() {
+  try {
+    const __dirname = dirname(fileURLToPath(import.meta.url));
+    const configPath = join(__dirname, '..', 'controller-config.json');
+    if (existsSync(configPath)) {
+      const content = readFileSync(configPath, 'utf8');
+      return JSON.parse(content);
+    }
+  } catch (error) {
+    console.warn('Could not load controller config:', error.message);
+  }
+  return null;
+}
+
+
 
 const MAX_PARTY_SIZE = 4;
 
@@ -16,6 +37,12 @@ const MAX_PARTY_SIZE = 4;
  * @returns {Session} The session controller.
  */
 export function createSession(options = {}) {
+
+  // Load controller configuration
+  const controllerConfig = loadControllerConfig();
+  if (controllerConfig) {
+    console.log('Loaded controller configuration:', controllerConfig.name);
+  }
   const capacity = options.capacity ?? MAX_PARTY_SIZE;
   const players = new Map();
   const weaponState = new Map();
@@ -259,5 +286,31 @@ export function createSession(options = {}) {
         isHost: p.id === hostId
       }));
     }
+    getControllerAssignment(playerId) {
+      if (!controllerConfig) return null;
+      const playerIndex = [...players.keys()].indexOf(playerId);
+      if (playerIndex === -1) return null;
+      
+      const assignment = controllerConfig.players?.[playerIndex];
+      if (!assignment) return null;
+      
+      return {
+        player: assignment.player,
+        controllerId: assignment.controller_id,
+        controllerName: assignment.controller_name,
+        keyboardMapping: assignment.keyboard_mapping
+      };
+    },
+
+    getAllControllerAssignments() {
+      if (!controllerConfig) return [];
+      return controllerConfig.players?.map(assignment => ({
+        player: assignment.player,
+        controllerId: assignment.controller_id,
+        controllerName: assignment.controller_name,
+        keyboardMapping: assignment.keyboard_mapping
+      })) || [];
+    }
+
   };
 }
