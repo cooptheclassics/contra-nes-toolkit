@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "id": "contra-nes-toolkit",
+  "name": "Contra Co-op Kit",
+  "system": "NES",
+  "edition": "USA v1.0",
+  "mode": "2-4 players run side-scrolling commando missions together",
+  "requirements": "Contra USA v1.0 ROM, NES emulator or recontracted PC port, Node 24.10+",
+  "players": [2, 3, 4],
+  "repository": "cooptheclassics/contra-nes-toolkit",
+  "branch": "main",
+  "version": "0.1.0",
+  "license": "0BSD",
+  "entry": "src/session.mjs"
+}
