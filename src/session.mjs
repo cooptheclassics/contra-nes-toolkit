@@ -285,7 +285,7 @@ export function createSession(options = {}) {
         ready: p.ready,
         isHost: p.id === hostId
       }));
-    }
+    },
     getControllerAssignment(playerId) {
       if (!controllerConfig) return null;
       const playerIndex = [...players.keys()].indexOf(playerId);
